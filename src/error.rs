@@ -18,6 +18,8 @@ pub enum Error {
     InvalidUrl(String),
     #[error("io: {0}")]
     Io(#[from] std::io::Error),
+    #[error("random: {0}")]
+    Random(getrandom::Error),
 }
 
 impl Error {

@@ -10,7 +10,10 @@ categories = ["api-bindings", "multimedia::audio"]
 readme = "README.md"
 
 [dependencies]
-reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
+base64 = "0.23"
+getrandom = "0.4"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "form"] }
+sha2 = "0.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

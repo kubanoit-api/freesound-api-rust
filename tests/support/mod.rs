@@ -3,6 +3,11 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
+pub struct Request {
+    pub head: String,
+    pub body: String,
+}
+
 pub fn client(base_url: &str, key: &str) -> Client {
     Client::new(key)
         .unwrap()
@@ -25,22 +30,58 @@ pub fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
 }
 
 pub async fn serve(responses: Vec<(&'static str, String)>) -> (String, JoinHandle<Vec<String>>) {
+    let (base_url, handle) = serve_full(responses).await;
+    let heads = tokio::spawn(async move {
+        handle
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|request| request.head)
+            .collect()
+    });
+    (base_url, heads)
+}
+
+pub async fn serve_full(
+    responses: Vec<(&'static str, String)>,
+) -> (String, JoinHandle<Vec<Request>>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base_url = format!("http://{}", listener.local_addr().unwrap());
     let handle = tokio::spawn(async move {
         let mut requests = Vec::new();
         for (status, body) in responses {
             let (mut socket, _) = listener.accept().await.unwrap();
-            let mut head = Vec::new();
+            let mut raw = Vec::new();
             let mut chunk = [0u8; 1024];
-            while !head.ends_with(b"\r\n\r\n") {
+            let boundary = |raw: &[u8]| {
+                raw.windows(4)
+                    .position(|window| window == b"\r\n\r\n")
+                    .map(|position| position + 4)
+            };
+            while boundary(&raw).is_none() {
                 let read = socket.read(&mut chunk).await.unwrap();
                 if read == 0 {
                     break;
                 }
-                head.extend_from_slice(&chunk[..read]);
+                raw.extend_from_slice(&chunk[..read]);
             }
-            requests.push(String::from_utf8_lossy(&head).into_owned());
+            let split = boundary(&raw).unwrap_or(raw.len());
+            let head = String::from_utf8_lossy(&raw[..split]).into_owned();
+            let length = header(&head, "content-length")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(0);
+            let mut request_body = raw[split..].to_vec();
+            while request_body.len() < length {
+                let read = socket.read(&mut chunk).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                request_body.extend_from_slice(&chunk[..read]);
+            }
+            requests.push(Request {
+                head,
+                body: String::from_utf8_lossy(&request_body).into_owned(),
+            });
             let response = format!(
                 "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                 body.len()
