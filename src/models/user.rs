@@ -26,5 +26,6 @@ pub struct User {
     #[serde(default, deserialize_with = "super::lenient::opt_u64")]
     pub num_comments: Option<u64>,
     pub email: Option<String>,
-    pub unique_id: Option<String>,
+    #[serde(default, deserialize_with = "super::lenient::opt_u64")]
+    pub unique_id: Option<u64>,
 }

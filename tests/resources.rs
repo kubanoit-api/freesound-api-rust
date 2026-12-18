@@ -37,7 +37,7 @@ const ME: &str = r#"{
   "num_posts": 0,
   "num_comments": 0,
   "email": "me@example.org",
-  "unique_id": "123456"
+  "unique_id": 123456
 }"#;
 
 const PACK: &str = r#"{
@@ -153,7 +153,7 @@ async fn me_requires_oauth_and_exposes_email_and_unique_id() {
     assert_eq!(header(&requests[0], "authorization"), Some("Bearer ACCESS"));
     assert_eq!(me.username, "me");
     assert_eq!(me.email.as_deref(), Some("me@example.org"));
-    assert_eq!(me.unique_id.as_deref(), Some("123456"));
+    assert_eq!(me.unique_id, Some(123456));
     assert_eq!(me.avatar.unwrap().small, None);
 }
 
