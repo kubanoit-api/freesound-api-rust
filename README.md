@@ -31,7 +31,26 @@ for sound in &page.results {
 }
 ```
 
-The API key comes from https://freesound.org/apiv2/apply. Methods that need OAuth2 (`me`, downloading originals) take an access token instead: `Client::with_access_token(token)`.
+The API key comes from https://freesound.org/apiv2/apply. Methods that need OAuth2 (`me`, downloading originals and packs) take an access token instead: `Client::with_access_token(token)`.
+
+### OAuth2
+
+Freesound requires PKCE (S256) for the authorization code flow; the client generates the pair and builds the URL:
+
+```rust
+use freesound_api::{OAuth, Pkce};
+
+let oauth = OAuth::new(client_id, client_secret)?;
+let pkce = Pkce::generate()?;
+println!("open: {}", oauth.authorization_url(&pkce, false));
+let code = read_code_from_user();
+let tokens = oauth.exchange_code(&code, &pkce).await?;
+let client = Client::with_access_token(&tokens.access_token)?;
+
+let tokens = oauth.refresh(tokens.refresh_token.as_deref().unwrap()).await?; // access tokens live 24h
+```
+
+Create the API credential with the redirect URL `https://freesound.org/home/app_permissions/permission_granted/`; Freesound then shows the code on screen. Codes are single-use and valid for 10 minutes.
 
 ## API
 
