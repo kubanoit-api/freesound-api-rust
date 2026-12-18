@@ -68,7 +68,7 @@ Lists return `Page<T>` (`count`, `next`, `previous`, `results`). `page.next_page
 
 `Error::Api(ApiError { status, detail })` for non-2xx responses, `Error::Transport`, `Error::Decode`, `Error::InvalidUrl`, `Error::Io`. Helpers: `status()`, `is_unauthorized()`, `is_not_found()`, `is_rate_limited()`.
 
-Freesound allows 60 requests per minute and 2000 per day. On 429 the client waits the duration named in the response (`Expected available in N seconds`) and retries up to 2 times; `Client::with_throttle_retries(n)` changes that.
+Freesound allows 60 requests per minute and 2000 per day for most resources; downloading originals, uploading, describing, commenting, rating and bookmarking are limited to 30 per minute and 500 per day. On 429 the client waits the duration named in the response (`Expected available in N seconds`) and retries up to 2 times; `Client::with_throttle_retries(n)` changes that.
 
 ## Terms
 
