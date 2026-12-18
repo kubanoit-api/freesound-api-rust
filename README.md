@@ -56,6 +56,8 @@ The API key comes from https://freesound.org/apiv2/apply. Methods that need OAut
 
 `Sound` fields are all `Option`: the API only returns what `fields` asks for (default `id, name, tags, username, license`). Audio descriptors are flattened into `sound.descriptors` (`Descriptors`); `DESCRIPTOR_NAMES` lists the 61 names usable in `fields` and `filter`. `Analysis` adds similarity vectors `sim_laion_clap` and `sim_freesound_classic`.
 
+Checked against live responses (2026-12): integer fields such as `samplerate`, `num_sounds` or `id` may arrive as floats or strings and are parsed leniently; `license` is a license URL; `sound.pack_name` and `user.home_page` exist but are missing from the docs; `usage` limits are strings like `"60/minute"`.
+
 ### Pagination
 
 Lists return `Page<T>` (`count`, `next`, `previous`, `results`). `page.next_page(&client).await` follows `next` (same origin only) and returns `None` on the last page.

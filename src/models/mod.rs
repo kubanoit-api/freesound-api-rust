@@ -2,6 +2,7 @@ mod analysis;
 mod comment;
 mod common;
 mod descriptors;
+mod lenient;
 mod pack;
 mod sound;
 mod usage;

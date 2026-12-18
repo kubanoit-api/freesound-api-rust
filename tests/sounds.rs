@@ -27,13 +27,14 @@ const SOUND: &str = r#"{
   "bitrate": 1411.2,
   "bitdepth": 16,
   "duration": 12.3,
-  "samplerate": 44100,
+  "samplerate": 44100.0,
   "username": "testuser",
   "md5": "0d4fbf1a3e2b5c6d7e8f9a0b1c2d3e4f",
   "is_remix": false,
   "was_remixed": true,
   "is_explicit": false,
   "pack": "https://freesound.org/apiv2/packs/9678/",
+  "pack_name": "Field recordings",
   "download": "https://freesound.org/apiv2/sounds/1234/download/",
   "bookmark": "https://freesound.org/apiv2/sounds/1234/bookmark/",
   "previews": {
@@ -110,6 +111,9 @@ async fn sound_instance_without_fields_returns_all_metadata() {
     assert_eq!(sound.name.as_deref(), Some("Piano note"));
     assert_eq!(sound.file_type.as_deref(), Some("wav"));
     assert_eq!(sound.duration, Some(12.3));
+    assert_eq!(sound.samplerate, Some(44100));
+    assert_eq!(sound.pack_name.as_deref(), Some("Field recordings"));
+    assert_eq!(sound.geotag, None);
     assert_eq!(sound.category_is_user_provided, Some(false));
     assert_eq!(sound.geotag, None);
     assert_eq!(

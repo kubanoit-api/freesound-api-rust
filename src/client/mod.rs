@@ -164,9 +164,20 @@ fn decode<T: DeserializeOwned>(status: StatusCode, body: &[u8]) -> Result<T> {
     if !status.is_success() {
         let error = ApiError::parse(status.as_u16(), body).unwrap_or_else(|| ApiError {
             status: status.as_u16(),
-            detail: String::from_utf8_lossy(body).into_owned().into(),
+            detail: body_excerpt(body).into(),
         });
         return Err(Error::Api(error));
     }
     Ok(serde_json::from_slice(body)?)
+}
+
+const EXCERPT_CHARS: usize = 200;
+
+fn body_excerpt(body: &[u8]) -> String {
+    let text = String::from_utf8_lossy(body);
+    let collapsed = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if collapsed.starts_with('<') {
+        return "non-JSON response".to_string();
+    }
+    collapsed.chars().take(EXCERPT_CHARS).collect()
 }

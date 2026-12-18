@@ -8,16 +8,16 @@ const USER: &str = r#"{
   "url": "https://freesound.org/people/reinsamba/",
   "username": "reinsamba",
   "about": "I record sounds",
-  "homepage": "https://example.org/",
+  "home_page": "https://example.org/",
   "avatar": {
     "small": "https://cdn.freesound.org/displays/1/small.jpg",
     "medium": "https://cdn.freesound.org/displays/1/medium.jpg",
     "large": "https://cdn.freesound.org/displays/1/large.jpg"
   },
-  "date_joined": "2008-08-07T17:39:00",
-  "num_sounds": 128,
+  "date_joined": "2008-08-07T17:39:00.123456+01:00",
+  "num_sounds": "128",
   "sounds": "https://freesound.org/apiv2/users/reinsamba/sounds/",
-  "num_packs": 4,
+  "num_packs": 4.0,
   "packs": "https://freesound.org/apiv2/users/reinsamba/packs/",
   "num_posts": 12,
   "num_comments": 300
@@ -27,7 +27,7 @@ const ME: &str = r#"{
   "url": "https://freesound.org/people/me/",
   "username": "me",
   "about": null,
-  "homepage": null,
+  "home_page": null,
   "avatar": {"small": null, "medium": null, "large": null},
   "date_joined": "2020-01-01T00:00:00",
   "num_sounds": 0,
@@ -60,10 +60,10 @@ const SOUND_PAGE: &str = r#"{"count":1,"next":null,"previous":null,"results":[{"
 
 const USAGE: &str = r#"{
   "current": {
-    "burst": {"num": 3, "limit": 60},
-    "sustained": {"num": 120, "limit": 2000}
+    "burst": {"limit": "60/minute", "num": 3},
+    "sustained": {"limit": "2000/day", "num": "120"}
   },
-  "historic": [["2026-12-17", 80], ["2026-12-18", 40]]
+  "historic": [["2026-12-18", 0], ["2026-12-17", 40]]
 }"#;
 
 #[tokio::test]
@@ -166,13 +166,14 @@ async fn usage_reports_limits_and_history() {
     let requests = server.await.unwrap();
     assert_eq!(target(&requests[0]), "/apiv2/usage/?format=json");
     assert_eq!(usage.current.burst.num, 3);
-    assert_eq!(usage.current.burst.limit, 60);
-    assert_eq!(usage.current.sustained.limit, 2000);
+    assert_eq!(usage.current.burst.limit, "60/minute");
+    assert_eq!(usage.current.sustained.limit, "2000/day");
+    assert_eq!(usage.current.sustained.num, 120);
     assert_eq!(
         usage.historic,
         vec![
-            ("2026-12-17".to_string(), 80),
-            ("2026-12-18".to_string(), 40)
+            ("2026-12-18".to_string(), 0),
+            ("2026-12-17".to_string(), 40)
         ]
     );
 }

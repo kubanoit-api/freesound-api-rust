@@ -205,10 +205,10 @@ async fn unauthorized_error_carries_detail() {
 }
 
 #[tokio::test]
-async fn non_json_error_body_is_kept_as_text() {
+async fn non_json_error_body_is_summarized() {
     let (base_url, server) = serve(vec![(
         "502 Bad Gateway",
-        "<html>bad gateway</html>".to_string(),
+        "<!doctype html><html><body>bad gateway</body></html>".to_string(),
     )])
     .await;
     let client = client(&base_url, "KEY");
@@ -217,8 +217,24 @@ async fn non_json_error_body_is_kept_as_text() {
     assert_eq!(error.status(), Some(502));
     assert_eq!(
         error.api_error().unwrap().detail_text(),
-        "<html>bad gateway</html>"
+        "non-JSON response"
     );
+    assert_eq!(server.await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn plain_text_error_body_is_trimmed() {
+    let (base_url, server) = serve(vec![(
+        "503 Service Unavailable",
+        format!("downstream unavailable {}", "x".repeat(500)),
+    )])
+    .await;
+    let client = client(&base_url, "KEY");
+    let error = client.search().send().await.unwrap_err();
+
+    let detail = error.api_error().unwrap().detail_text();
+    assert_eq!(detail.chars().count(), 200);
+    assert!(detail.starts_with("downstream unavailable"));
     assert_eq!(server.await.unwrap().len(), 1);
 }
 
