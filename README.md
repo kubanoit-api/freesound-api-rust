@@ -4,9 +4,8 @@ Rust client for the [Freesound APIv2](https://freesound.org/docs/api/): search, 
 
 ## Install
 
-```toml
-[dependencies]
-freesound-api = { git = "https://github.com/kubanoit-api/freesound-api-rust" }
+```
+cargo add freesound-api
 ```
 
 Needs Tokio. Uses `reqwest` with `rustls`; no OpenSSL.
